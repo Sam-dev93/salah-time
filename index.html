@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+/* ===================== Ramadan settings: change these if needed ===================== */
+// Written as [year, month, day]
+const RAMADAN_1 = [2027, 2, 8];   // first day of Ramadan
+const EID_1 = [2027, 3, 10];      // Eid ul-Fitr (1st Shawwal)
+const RAMADAN_MAGHRIB_GAP = 10;   // minutes from Maghrib azan to jama'ah in Ramadan
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Salah Times</title>
 <meta name="description" content="Prayer and jama'ah times for Shahjalal Masjid, Manor Park">
@@ -1039,11 +1046,6 @@ const prayerData = {
     }
 };
 
-/* ===================== Moon sighting: change these two dates if needed ===================== */
-// Written as [year, month, day]
-const RAMADAN_1 = [2027, 2, 8];   // first day of Ramadan
-const EID_1 = [2027, 3, 10];      // Eid ul-Fitr (1st Shawwal)
-
 /* ===================== Helpers ===================== */
 const PRAYERS = ['fajr', 'zuhr', 'asr', 'maghrib', 'isha'];
 const NAMES = { fajr: 'Fajr', zuhr: 'Zuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', sunrise: 'Sunrise' };
@@ -1131,9 +1133,9 @@ function getDay(date) {
         key: p,
         name: p === 'zuhr' && isFriday ? "Jumu'ah" : NAMES[p],
         begin: atMinutes(date, toMinutes(t[p].begin, p)),
-        // Maghrib jama'ah is 10 minutes after the start in Ramadan, otherwise 5
+        // Maghrib jama'ah: RAMADAN_MAGHRIB_GAP minutes after the start in Ramadan, otherwise 5
         jamah: atMinutes(date, p === 'maghrib'
-          ? toMinutes(t[p].begin, p) + (ramadanInfo(date) ? 10 : 5)
+          ? toMinutes(t[p].begin, p) + (ramadanInfo(date) ? RAMADAN_MAGHRIB_GAP : 5)
           : toMinutes(t[p].jamah, p))
       }))
     };
@@ -1787,7 +1789,7 @@ fitBottom();
 window.addEventListener('resize', fitBottom);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fitBottom(); });
 
-const APP_VERSION = '2026.12.14-16';
+const APP_VERSION = '2026.12.14-18';
 function showVersion() {
   const probe = document.createElement('div');
   probe.style.cssText = 'position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
