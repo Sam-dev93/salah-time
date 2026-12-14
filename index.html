@@ -1039,6 +1039,11 @@ const prayerData = {
     }
 };
 
+/* ===================== Moon sighting: change these two dates if needed ===================== */
+// Written as [year, month, day]
+const RAMADAN_1 = [2027, 2, 8];   // first day of Ramadan
+const EID_1 = [2027, 3, 10];      // Eid ul-Fitr (1st Shawwal)
+
 /* ===================== Helpers ===================== */
 const PRAYERS = ['fajr', 'zuhr', 'asr', 'maghrib', 'isha'];
 const NAMES = { fajr: 'Fajr', zuhr: 'Zuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', sunrise: 'Sunrise' };
@@ -1126,7 +1131,10 @@ function getDay(date) {
         key: p,
         name: p === 'zuhr' && isFriday ? "Jumu'ah" : NAMES[p],
         begin: atMinutes(date, toMinutes(t[p].begin, p)),
-        jamah: atMinutes(date, toMinutes(t[p].jamah, p))
+        // Maghrib jama'ah is 10 minutes after the start in Ramadan, otherwise 5
+        jamah: atMinutes(date, p === 'maghrib'
+          ? toMinutes(t[p].begin, p) + (ramadanInfo(date) ? 10 : 5)
+          : toMinutes(t[p].jamah, p))
       }))
     };
   }
@@ -1141,8 +1149,8 @@ const HIJRI_STARTS = [
   [2026, 11, 11, 6, 1448],
   [2026, 12, 10, 7, 1448],
   [2027, 1, 9, 8, 1448],
-  [2027, 2, 8, 9, 1448],
-  [2027, 3, 10, 10, 1448],
+  [...RAMADAN_1, 9, 1448],
+  [...EID_1, 10, 1448],
   [2027, 4, 8, 11, 1448],
   [2027, 5, 7, 12, 1448],
   [2027, 6, 6, 1, 1449],
@@ -1162,7 +1170,8 @@ function hijriOf(date) {
   for (let i = HIJRI_STARTS.length - 1; i >= 0; i--) {
     const [y, m, d, month, year] = HIJRI_STARTS[i];
     const day = n - dayNo(y, m, d) + 1;
-    if (day >= 1) return day <= 30 ? { day, month, year, index: i } : null;
+    // A month shows 30 at most, in case a moved date leaves a spare day before it
+    if (day >= 1) return day <= 31 ? { day: Math.min(day, 30), month, year, index: i } : null;
   }
   return null;
 }
@@ -1778,7 +1787,7 @@ fitBottom();
 window.addEventListener('resize', fitBottom);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fitBottom(); });
 
-const APP_VERSION = '2026.12.14-15';
+const APP_VERSION = '2026.12.14-16';
 function showVersion() {
   const probe = document.createElement('div');
   probe.style.cssText = 'position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
